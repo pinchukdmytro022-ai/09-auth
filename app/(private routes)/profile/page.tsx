@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Profile | NoteHub",
     description:
       "View your profile information and manage your account on NoteHub.",
-    url: "https://notehub.com//profile",
+    url: "https://09-auth-ten-mu.vercel.app/profile",
     images: [
       {
         url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
