@@ -10,13 +10,15 @@ export async function GET() {
   try {
     const cookieStore = await cookies();
 
-    const { data } = await api.get("/users/me", {
+    const res = await api.get("/users/me", {
       headers: {
         Cookie: cookieStore.toString(),
       },
     });
 
-    return NextResponse.json(data);
+    return NextResponse.json(res.data, {
+      status: res.status,
+    });
   } catch (error) {
     if (isAxiosError(error)) {
       logErrorResponse(error.response?.data);
@@ -52,13 +54,15 @@ export async function PATCH(request: Request) {
     const cookieStore = await cookies();
     const body = await request.json();
 
-    const { data } = await api.patch("/users/me", body, {
+    const res = await api.patch("/users/me", body, {
       headers: {
         Cookie: cookieStore.toString(),
       },
     });
 
-    return NextResponse.json(data);
+    return NextResponse.json(res.data, {
+      status: res.status,
+    });
   } catch (error) {
     if (isAxiosError(error)) {
       logErrorResponse(error.response?.data);
