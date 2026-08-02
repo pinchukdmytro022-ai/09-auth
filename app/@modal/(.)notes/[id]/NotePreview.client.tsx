@@ -1,59 +1,67 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-
+import { useParams, useRouter } from "next/navigation";
 import Modal from "@/components/Modal/Modal";
 import { fetchNoteById } from "@/lib/api/clientApi";
 import css from "./NotePreview.module.css";
 
-type NoteDetailsClientProps = { id: string };
-
-export default function NoteDetailsClient({ id }: NoteDetailsClientProps) {
+function NotePreviewClient() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
+  const id = params.id;
 
   const {
     data: note,
-    isLoading,
     isError,
+    isLoading,
   } = useQuery({
     queryKey: ["note", id],
     queryFn: () => fetchNoteById(id),
     refetchOnMount: false,
   });
 
-  const handleClose = useCallback(() => {
+  const closeModal = (): void => {
     router.back();
-  }, [router]);
+  };
 
-  if (isLoading) return <p>Loading, please wait...</p>;
-  if (isError || !note) return <p>Something went wrong.</p>;
+  if (isLoading) {
+    return (
+      <Modal onClose={closeModal}>
+        <p>Loading, please wait...</p>
+      </Modal>
+    );
+  }
+
+  if (isError || !note) {
+    return (
+      <Modal onClose={closeModal}>
+        <p>Something went wrong.</p>
+      </Modal>
+    );
+  }
+
+  const createdDate = new Date(note.createdAt).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+  });
 
   return (
-    <Modal onClose={handleClose}>
+    <Modal onClose={closeModal}>
       <div className={css.container}>
+        <button className={css.backBtn} type="button" onClick={closeModal}>
+          Go back
+        </button>
         <div className={css.item}>
           <div className={css.header}>
-            <h2>{note?.title}</h2>
+            <h2>{note.title}</h2>
           </div>
+          <p className={css.tag}>{note.tag}</p>
           <p className={css.content}>{note.content}</p>
-          <div className={css.btnTimeBox}>
-            <button onClick={handleClose} className={css.backBtn}>
-              go Back
-            </button>
-            <p className={css.date}>
-              {note.updatedAt === note.createdAt
-                ? `Created at: ${new Date(note.createdAt).toLocaleString(
-                    "uk-UA"
-                  )}`
-                : `Updated at: ${new Date(note.updatedAt).toLocaleString(
-                    "uk-UA"
-                  )}`}
-            </p>{" "}
-          </div>
+          <p className={css.date}>{createdDate}</p>
         </div>
       </div>
     </Modal>
   );
 }
+
+export default NotePreviewClient;

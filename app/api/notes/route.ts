@@ -3,7 +3,6 @@ import { api } from '../api';
 import { cookies } from 'next/headers';
 import { isAxiosError } from 'axios';
 import { logErrorResponse } from '../_utils/utils';
-import { NOTES_PER_PAGE } from '@/lib/constants';
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,7 +16,7 @@ export async function GET(request: NextRequest) {
       params: {
         ...(search !== '' && { search }),
         page,
-        perPage: NOTES_PER_PAGE,
+        perPage: 12,
         ...(tag && { tag }),
       },
       headers: {
