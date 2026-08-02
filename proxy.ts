@@ -9,14 +9,17 @@ const publicRoutes = ["/sign-in", "/sign-up"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("accessToken")?.value;
   const refreshToken = cookieStore.get("refreshToken")?.value;
+
   const isPrivateRoute = privateRoutes.some((route) =>
-    pathname.startsWith(route),
+    pathname.startsWith(route)
   );
+
   const isPublicRoute = publicRoutes.some((route) =>
-    pathname.startsWith(route),
+    pathname.startsWith(route)
   );
 
   if (accessToken) {
@@ -49,10 +52,13 @@ export async function proxy(request: NextRequest) {
     const response = isPublicRoute
       ? NextResponse.redirect(new URL("/", request.url))
       : NextResponse.next();
+
     const setCookie = sessionResponse.headers["set-cookie"];
 
     if (setCookie) {
-      const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
+      const cookies = Array.isArray(setCookie)
+        ? setCookie
+        : [setCookie];
 
       cookies.forEach((cookie) => {
         const parsedCookie = parseSetCookie(cookie);
@@ -61,7 +67,15 @@ export async function proxy(request: NextRequest) {
           response.cookies.set(
             parsedCookie.name,
             parsedCookie.value,
-            parsedCookie,
+            {
+              expires: parsedCookie.expires,
+              maxAge: parsedCookie.maxAge,
+              domain: parsedCookie.domain,
+              path: parsedCookie.path,
+              httpOnly: parsedCookie.httpOnly,
+              secure: parsedCookie.secure,
+              sameSite: parsedCookie.sameSite,
+            }
           );
         }
       });
@@ -78,5 +92,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/notes/:path*", "/profile/:path*", "/sign-in", "/sign-up"],
+  matcher: [
+    "/notes/:path*",
+    "/profile/:path*",
+    "/sign-in",
+    "/sign-up",
+  ],
 };
